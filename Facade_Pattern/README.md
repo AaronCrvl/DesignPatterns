@@ -6,6 +6,8 @@
 
 ## Diagrama de Classes do Facade
 
+![Diagrama de classes do Facade Pattern](image.png)
+
 O diagrama representa o endpoint como cliente da interface `IPedidoFacade`. A implementação `PedidoFacade` coordena os serviços de estoque, pagamento, envio e notificação por meio de suas interfaces.
 
 ## Objetivo
@@ -20,12 +22,12 @@ As implementações dos serviços são simuladas e não acessam estoque, pagamen
 
 ## Objetos do padrão no projeto
 
-- **Cliente:** endpoint Minimal API em [Program.cs](APIPedidos/Program.cs), que depende apenas de `IPedidoFacade`.
-- **Facade:** [PedidoFacade](APIPedidos/pattern/PedidoFacade.cs), responsável por coordenar o fluxo.
-- **Interface da Facade:** [IPedidoFacade](APIPedidos/pattern/IPedidoFacade.cs), contrato consumido pelo endpoint.
+- **Cliente:** endpoint Minimal API em [Program.cs](APIPedidos/src/APIPedidos.Api/Program.cs), que depende apenas de `IPedidoFacade`.
+- **Facade:** [PedidoFacade](APIPedidos/src/APIPedidos.Core/Pattern/PedidoFacade.cs), responsável por coordenar o fluxo.
+- **Interface da Facade:** [IPedidoFacade](APIPedidos/src/APIPedidos.Core/Pattern/IPedidoFacade.cs), contrato consumido pelo endpoint.
 - **Interfaces do subsistema:** `IEstoqueService`, `IPagamentoService`, `IEnvioService` e `INotificacaoService`.
 - **Serviços concretos:** `EstoqueService`, `PagamentoService`, `EnvioService` e `NotificacaoService`.
-- **Dados do fluxo:** [Pedido](APIPedidos/domain/Pedido.cs), [StatusPedido](APIPedidos/domain/StatusPedido.cs) e [PedidoResultado](APIPedidos/pattern/PedidoResultado.cs).
+- **Dados do fluxo:** [Pedido](APIPedidos/src/APIPedidos.Core/Domain/Pedido.cs), [StatusPedido](APIPedidos/src/APIPedidos.Core/Domain/StatusPedido.cs) e [PedidoResultado](APIPedidos/src/APIPedidos.Core/Pattern/PedidoResultado.cs).
 
 ## Execução
 

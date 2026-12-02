@@ -1,3 +1,4 @@
 # Remover arquivos e compilação do envio do Git
 *.obj
 **/obj/
+**/bin/

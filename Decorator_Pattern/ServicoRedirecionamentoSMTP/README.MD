@@ -25,10 +25,10 @@ Neste contexto, o padrão do serviço é decorado e aplicado diversas maneiras a
 
 ## Objetos do padrão no projeto
 
-- **Interface geral (Component):** [iNotificador](ServicoRedirecionamentoSMTP/pattern/interfaces/iNotificador.cs) define as operações comuns. O componente e os decorators seguem o mesmo contrato.
-- **Componente concreto:** [EmailComponent](ServicoRedirecionamentoSMTP/pattern/components/EmailComponent.cs) cria e envia mensagens por SMTP. É o serviço base do exemplo.
-- **Decorator base:** [NotificadorBaseDecorator](ServicoRedirecionamentoSMTP/pattern/decorators/NotificadorBaseDecorator.cs) recebe outro `iNotificador` e repassa as chamadas. Essa classe permite encadear notificadores.
-- **Decorators concretos:** [SMSConcreteDecorator](ServicoRedirecionamentoSMTP/pattern/decorators/SMSConcreteDecorator.cs), [WhatsAppConcreteDecorator](ServicoRedirecionamentoSMTP/pattern/decorators/WhatsAppConcreteDecorator.cs) e [SlackConcreteDecorator](ServicoRedirecionamentoSMTP/pattern/decorators/SlackConcreteDecorator.cs) representam canais adicionais.
+- **Interface geral (Component):** [iNotificador](src/ServicoRedirecionamentoSMTP.Core/Pattern/Interfaces/iNotificador.cs) define as operações comuns. O componente e os decorators seguem o mesmo contrato.
+- **Componente concreto:** [EmailComponent](src/ServicoRedirecionamentoSMTP.Core/Pattern/Components/EmailComponent.cs) cria e envia mensagens por SMTP. É o serviço base do exemplo.
+- **Decorator base:** [NotificadorBaseDecorator](src/ServicoRedirecionamentoSMTP.Core/Pattern/Decorators/NotificadorBaseDecorator.cs) recebe outro `iNotificador` e repassa as chamadas. Essa classe permite encadear notificadores.
+- **Decorators concretos:** [SMSConcreteDecorator](src/ServicoRedirecionamentoSMTP.Core/Pattern/Decorators/SMSConcreteDecorator.cs), [WhatsAppConcreteDecorator](src/ServicoRedirecionamentoSMTP.Core/Pattern/Decorators/WhatsAppConcreteDecorator.cs) e [SlackConcreteDecorator](src/ServicoRedirecionamentoSMTP.Core/Pattern/Decorators/SlackConcreteDecorator.cs) representam canais adicionais.
 
 Neste projeto, a ideia é combinar os canais em camadas, como `Slack(WhatsApp(SMS(Email)))`. Gosto dessa abordagem porque cada canal pode ser adicionado sem alterar o componente de e-mail.
 

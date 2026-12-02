@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk.Worker">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>dotnet-PerformanceWatcher.Service-9cfa8621-aeac-4151-bb76-01bfc199604e</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="8.0.1" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" Version="8.0.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PerformanceWatcher.Core\PerformanceWatcher.Core.csproj" />
+    <ProjectReference Include="..\PerformanceWatcher.Infrastructure\PerformanceWatcher.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>

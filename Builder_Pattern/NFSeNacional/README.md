@@ -11,17 +11,17 @@
 
 Este projeto demonstra o Builder Pattern, um padrão criacional que organiza a construção de objetos complexos em etapas.
 
-No exemplo, utilizei esse padrão para montar os dados de uma NFSe no padrão nacional em formato TX2(transmissão de dados específica via arquivo .txt). A interface [iNFSeBuilder](NFSeNacionalBuilder/iNFSeBuilder.cs) define as etapas de construção, e [NFSeBuilder](NFSeNacionalBuilder/NFSeBuilder.cs) implementa essas etapas. Assim, a montagem do conteúdo fica separada do fluxo que coordena o processamento.
+No exemplo, utilizei esse padrão para montar os dados de uma NFSe no padrão nacional em formato TX2(transmissão de dados específica via arquivo .txt). A interface [iNFSeBuilder](src/NFSe.Core/Builder/iNFSeBuilder.cs) define as etapas de construção, e [NFSeBuilder](src/NFSe.Core/Builder/NFSeBuilder.cs) implementa essas etapas. Assim, a montagem do conteúdo fica separada do fluxo que coordena o processamento.
 
 ## Como funciona
 
-O [BackgroundDirector](NFSeNacionalDirector/BackgroundDirector.cs) é um `BackgroundService` que verifica a fila de processamento a cada cinco minutos. Em cada execução, consulta as notas com status `PENDENTE` e, para cada uma, solicita ao builder o cabeçalho e os dados da DPS em TX2.
+O [BackgroundDirector](src/NFSe.Service/Director/BackgroundDirector.cs) é um `BackgroundService` que verifica a fila de processamento a cada cinco minutos. Em cada execução, consulta as notas com status `PENDENTE` e, para cada uma, solicita ao builder o cabeçalho e os dados da DPS em TX2.
 
 O fluxo representa os papéis do padrão da seguinte forma:
-- **Builder:** [iNFSeBuilder](NFSeNacionalBuilder/iNFSeBuilder.cs), que define as etapas disponíveis.
-- **Concrete Builder:** [NFSeBuilder](NFSeNacionalBuilder/NFSeBuilder.cs), que monta o cabeçalho e os dados da DPS.
-- **Director:** [BackgroundDirector](NFSeNacionalDirector/BackgroundDirector.cs), que coordena a consulta das notas e a chamada das etapas do builder.
-- **Produto:** [NFSeNacional](Data/NFSeNacional.cs), objeto com os dados usados para compor o TX2.
+- **Builder:** [iNFSeBuilder](src/NFSe.Core/Builder/iNFSeBuilder.cs), que define as etapas disponíveis.
+- **Concrete Builder:** [NFSeBuilder](src/NFSe.Core/Builder/NFSeBuilder.cs), que monta o cabeçalho e os dados da DPS.
+- **Director:** [BackgroundDirector](src/NFSe.Service/Director/BackgroundDirector.cs), que coordena a consulta das notas e a chamada das etapas do builder.
+- **Produto:** [NFSeNacional](src/NFSe.Core/Data/NFSeNacional.cs), objeto com os dados usados para compor o TX2.
 
 ## Estado atual
 

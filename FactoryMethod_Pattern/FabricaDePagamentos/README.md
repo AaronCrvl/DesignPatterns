@@ -20,11 +20,11 @@ Este padrão pode ser exemplificado como uma fábrica que pode receber diversos 
 
 Neste projeto, eu uso o Factory Method para criar o tipo de pagamento adequado sem deixar essa escolha espalhada pelos pontos de entrada da aplicação.
 
-O cenário trabalha com pagamentos via Pix e cartão de crédito, representados por [PagamentoPix](FabricaDePagamentos/FabricaDePagamentos/Data/PagamentoPix.cs) e [PagamentoCartao](FabricaDePagamentos/FabricaDePagamentos/Data/PagamentoCartao.cs).
+O cenário trabalha com pagamentos via Pix e cartão de crédito, representados por [PagamentoPix](src/FabricaDePagamentos.Core/Data/PagamentoPix.cs) e [PagamentoCartao](src/FabricaDePagamentos.Core/Data/PagamentoCartao.cs).
 
 ## Como funciona
 
-A interface [iProduct](FabricaDePagamentos/FabricaDePagamentos/Data/Interfaces/iProduto.cs) define o contrato comum dos pagamentos. A [PagamentoFactory](FabricaDePagamentos/FabricaDePagamentos/factory/PagamentoFactory.cs) recebe os dados, identifica qual implementação foi enviada e cria o produto correspondente:
+A interface [iProduct](src/FabricaDePagamentos.Core/Data/Interfaces/iProduto.cs) define o contrato comum dos pagamentos. A [PagamentoFactory](src/FabricaDePagamentos.Core/Factory/PagamentoFactory.cs) recebe os dados, identifica qual implementação foi enviada e cria o produto correspondente:
 
 ```csharp
 if (produto is PagamentoPix pix)
@@ -34,16 +34,16 @@ if (produto is PagamentoCartao cartao)
 	produtoConcreto = new PagamentoCartao(cartao);
 ```
 
-O fluxo de entrada de pagamentos está no [ApiPagamentos](FabricaDePagamentos/FabricaDePagamentos/controllers/ApiPagamentos.cs). Para notificações da plataforma, o [WebHookPagamentos](FabricaDePagamentos/FabricaDePagamentos/controllers/WebHookPagamentos.cs) encaminha os dados à mesma fábrica, que atualiza o status do pedido no cenário simulado.
+O fluxo de entrada de pagamentos está no [ApiPagamentos](src/FabricaDePagamentos.Api/Controllers/ApiPagamentos.cs). Para notificações da plataforma, o [WebHookPagamentos](src/FabricaDePagamentos.Api/Controllers/WebHookPagamentos.cs) encaminha os dados à mesma fábrica, que atualiza o status do pedido no cenário simulado.
 
 Os papéis do padrão neste exemplo são:
-- **Factory/ Creator:** [iFactory](FabricaDePagamentos/FabricaDePagamentos/factory/Interfaces/iFactory.cs), que define a operação de concretização.
-- **Concrete Factory/ Concrete Creator:** [PagamentoFactory](FabricaDePagamentos/FabricaDePagamentos/factory/PagamentoFactory.cs), que escolhe e cria o tipo de pagamento.
-- **Product:** [iProduct](FabricaDePagamentos/FabricaDePagamentos/Data/Interfaces/iProduto.cs), contrato comum dos produtos.
-- **Concrete Products:** [PagamentoPix](FabricaDePagamentos/FabricaDePagamentos/Data/PagamentoPix.cs) e [PagamentoCartao](FabricaDePagamentos/FabricaDePagamentos/Data/PagamentoCartao.cs).
+- **Factory/ Creator:** [iFactory](src/FabricaDePagamentos.Core/Factory/Interfaces/iFactory.cs), que define a operação de concretização.
+- **Concrete Factory/ Concrete Creator:** [PagamentoFactory](src/FabricaDePagamentos.Core/Factory/PagamentoFactory.cs), que escolhe e cria o tipo de pagamento.
+- **Product:** [iProduct](src/FabricaDePagamentos.Core/Data/Interfaces/iProduto.cs), contrato comum dos produtos.
+- **Concrete Products:** [PagamentoPix](src/FabricaDePagamentos.Core/Data/PagamentoPix.cs) e [PagamentoCartao](src/FabricaDePagamentos.Core/Data/PagamentoCartao.cs).
 
 ## Estado atual
 
-Eu uso o Mercado Pago como referência para o cenário. A [IntegracaoService](FabricaDePagamentos/FabricaDePagamentos/service/IntegracaoService.cs) contém um exemplo de consulta de pagamento, e a fábrica ilustra o acompanhamento de status e o tratamento de notificações.
+Eu uso o Mercado Pago como referência para o cenário. A [IntegracaoService](src/FabricaDePagamentos.Infrastructure/Services/IntegracaoService.cs) contém um exemplo de consulta de pagamento, e a fábrica ilustra o acompanhamento de status e o tratamento de notificações.
 
-Este projeto é um estudo de padrão, não uma integração pronta para uso. O acesso ao banco está simulado na própria fábrica, e ainda faltam etapas para conectar e executar o fluxo completo, incluindo a configuração da aplicação e a integração real com a plataforma.
+Este projeto é um estudo de padrão, não uma integração pronta para uso. O acesso ao banco está simulado no `BDExemplo`, dentro da Infrastructure, e ainda faltam etapas para conectar e executar o fluxo completo, incluindo a configuração da aplicação e a integração real com a plataforma.

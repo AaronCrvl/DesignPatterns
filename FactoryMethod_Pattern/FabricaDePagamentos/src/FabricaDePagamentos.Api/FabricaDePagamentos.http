@@ -1,0 +1,19 @@
+@FabricaDePagamentos_HostAddress = http://localhost:5044
+
+POST {{FabricaDePagamentos_HostAddress}}/api/v1/receberPagamento
+Content-Type: application/json
+
+{
+  "orderId": "PED-1"
+}
+
+###
+
+POST {{FabricaDePagamentos_HostAddress}}/api/webhooks/receberPagamento
+Content-Type: application/json
+
+{
+  "id": 1
+}
+
+###
