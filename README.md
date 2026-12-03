@@ -39,3 +39,9 @@ Este projeto abre espaço para aprendizado de demais tecnologias.
 - O [Facade Pattern](Facade_Pattern/) junta as etapas de finalizar um pedido (estoque, pagamento, envio e notificação) atrás de uma única interface. Aproveitei para praticar injeção de dependência na Minimal API e entender quando usar Singleton e quando usar Scoped.
 
 - O [Observer Pattern](Observer_Pattern/) monitora o desempenho da máquina (CPU, memória, threads e temperatura). Com ele estou praticando a separação da solução em Core, Infrastructure e Service, e rodando o mesmo código tanto em console quanto como Windows Service.
+
+## Uso de IA no projeto
+
+A arquitetura, as decisões de design e a implementação dos patterns são minhas. Usei IA como ferramenta de apoio, principalmente na **documentação** e na **revisão de código**, trabalhando no formato de **pair programming**: eu conduzo o desenvolvimento e uso a IA como um par para questionar decisões, revisar o que escrevi e apontar melhorias.
+
+Toda sugestão passa pela minha análise antes de entrar no projeto. Para mim, a IA serve para lapidar o trabalho e acelerar o aprendizado, não para substituir o entendimento do que está sendo construído.
