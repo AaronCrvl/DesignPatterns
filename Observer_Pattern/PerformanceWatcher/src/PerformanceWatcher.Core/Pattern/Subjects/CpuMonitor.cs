@@ -28,18 +28,15 @@ namespace PerformanceWatcher.Core.Pattern.Subjects
 
         public void Notify()
         {
-            foreach (var observer in _observers)
-            {
-                observer.Update(this);
-            }
+            foreach (var observer in _observers)            
+                observer.Update(this);            
         }
         #endregion
 
         public void CheckCpuUsage()
         {
             // check SO before calling CPU measurements
-            LastReading = _cpuMetrics.GetMetrics();
-            
+            LastReading = _cpuMetrics.GetMetrics();            
             Notify();
         }        
     }    

@@ -5,7 +5,7 @@ using System.Diagnostics.Metrics;
 
 namespace PerformanceWatcher.Infrastructure.Metrics.Windows
 {
-    public class WindowsMemoryMetrics : IMetrics<MemoryReading>
+    public sealed class WindowsMemoryMetrics : IMetrics<MemoryReading>
     {
         PerformanceCounter memoryCounter;
         Meter meter;
