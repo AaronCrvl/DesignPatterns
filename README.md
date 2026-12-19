@@ -12,7 +12,7 @@ Projetos práticos em C# para dominar os padrões de projeto, cada um aplicado n
 | [Factory Method](FactoryMethod_Pattern/FabricaDePagamentos/README.md) | Criacional | Criar pagamentos | API e Webhook do Mercado Pago |
 | [Decorator](Decorator_Pattern/ServicoRedirecionamentoSMTP/README.MD) | Estrutural | Enviar mensagens | SMTP, SMS, WhatsApp e Slack combinados |
 | [Facade](Facade_Pattern/README.md) | Estrutural | Finalizar pedidos | Minimal API, Singleton × Scoped |
-| [Observer](Observer_Pattern/PerformanceWatcher/README.md) | Comportamental | Monitorar a máquina | Mesmo Core em Console e Windows Service *(em andamento)* |
+| [Observer](Observer_Pattern/PerformanceWatcher/README.md) | Comportamental | Monitorar a máquina | Mesmo Core em Console e Windows Service|
 
 ## Arquitetura
 
