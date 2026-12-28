@@ -30,7 +30,9 @@ POST {{FabricaDePagamentos_HostAddress}}/api/webhooks/receberPagamento
 Content-Type: application/json
 
 {
-  "id": 1
+  "id": 1001,
+  "type": "payment",
+  "data": { "id": "1" }
 }
 
 ###

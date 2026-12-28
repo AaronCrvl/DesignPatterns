@@ -18,7 +18,9 @@ namespace ServicoRedirecionamentoSMTP.Core.Pattern.Decorators
         }
 
         public override async Task<string> CriarMensagemAsync(string Mensagem, string Assunto, string Destinatario, Fatura faturaParaEnviar)
-        {
+        {            
+            var anterior = await base.CriarMensagemAsync(Mensagem, Assunto, Destinatario, faturaParaEnviar);
+
             var telefones = faturaParaEnviar.Cliente.TelefonesCliente
                 .Select(telefone => $"{telefone.DDD}{telefone.Numero}")
                 .ToArray();
@@ -32,7 +34,7 @@ namespace ServicoRedirecionamentoSMTP.Core.Pattern.Decorators
             };
 
             var enviado = await ConectarEEnviarAsync(mensagem);
-            return enviado ? "Mensagem de SMS enviada." : "Falha no envio da mensagem de SMS.";
+            return anterior + (enviado ? " | Mensagem de SMS enviada." : " | Falha no envio da mensagem de SMS.");
         }
 
         public override async Task<bool> ConectarEEnviarAsync(MimeMessage mensagemDTO)

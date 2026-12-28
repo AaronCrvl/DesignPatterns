@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Threading.Tasks;
+using FabricaDePagamentos.Core.Data;
 using FabricaDePagamentos.Core.Services.Interfaces;
 
 namespace FabricaDePagamentos.Infrastructure.Services;
@@ -14,7 +15,7 @@ public class IntegracaoService : IIntegracaoService
         ACCESS_TOKEN = Environment.GetEnvironmentVariable("ACCESS_TOKEN");
     }
 
-    public async Task<object?> BuscarPagamento(long idPagamento)
+    public async Task<PagamentoConsultado?> BuscarPagamento(long idPagamento)
     {
         // GET /v1/payments/{id}
         if (string.IsNullOrWhiteSpace(ACCESS_TOKEN))
@@ -30,15 +31,13 @@ public class IntegracaoService : IIntegracaoService
         using var json = JsonDocument.Parse(conteudo);
         var raiz = json.RootElement;
 
-        return new
-        {
-            Id = raiz.GetProperty("id").GetInt64(),
-            TipoPagamento = raiz.GetProperty("payment_type_id").GetString(),
-            MeioPagamento = raiz.GetProperty("payment_method_id").GetString(),
-            Status = raiz.GetProperty("status").GetString(),
-            DetalheStatus = raiz.GetProperty("status_detail").GetString(),
-            Parcelas = raiz.GetProperty("installments").GetInt32(),
-            ValorTotalPago = raiz.GetProperty("transaction_details").GetProperty("total_paid_amount").GetDecimal()
-        };
+        return new PagamentoConsultado(
+            Id: raiz.GetProperty("id").GetInt64(),
+            Status: raiz.GetProperty("status").GetString(),
+            DetalheStatus: raiz.GetProperty("status_detail").GetString(),
+            TipoPagamento: raiz.GetProperty("payment_type_id").GetString(),
+            MeioPagamento: raiz.GetProperty("payment_method_id").GetString(),
+            Parcelas: raiz.GetProperty("installments").GetInt32(),
+            ValorTotalPago: raiz.GetProperty("transaction_details").GetProperty("total_paid_amount").GetDecimal());
     }
 }

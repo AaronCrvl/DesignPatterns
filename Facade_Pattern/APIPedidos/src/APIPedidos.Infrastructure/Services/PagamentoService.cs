@@ -8,4 +8,9 @@ public class PagamentoService : IPagamentoService
     {
         return !string.IsNullOrWhiteSpace(cliente) && valor > 0;
     }
+
+    // Simulado: aqui entra a chamada de estorno do gateway de pagamento
+    public void Estornar(string cliente, decimal valor)
+    {
+    }
 }

@@ -19,16 +19,24 @@ public class WebHookPagamentos : ControllerBase
     }
 
     [HttpPost("receberPagamento")]
-    public IActionResult ReceberPagamento([FromBody] DadosNotificacao notificacao)
+    public async Task<IActionResult> ReceberPagamento([FromBody] DadosNotificacao notificacao)
     {
-        var resultado = _pagamentos.ProcessarNotificacao(notificacao.id);
+        // outros tipos de aviso não alteram o pedido
+        if (notificacao.type != "payment")
+            return Ok("Notificação ignorada.");
+
+        var resultado = await _pagamentos.ProcessarNotificacaoAsync(notificacao.data.id);
 
         // notificação repetida de um pedido já pago também é sucesso
         if (resultado is EResultadoPagamento.Processado or EResultadoPagamento.PedidoJaPago)
             return Ok("Pagamento Recebido.");
 
+        // aviso entendido, mas o pagamento ainda não foi aprovado: o pedido continua como está
+        if (resultado is EResultadoPagamento.PagamentoNaoAprovado)
+            return Ok("Pagamento ainda não aprovado.");
+
         // lógica de retry e novos enfileiramentos + consulta na plataforma externa...
-        _logger.LogWarning("Notificação {Id} não aplicada: {Resultado}.", notificacao.id, resultado);
+        _logger.LogWarning("Notificação {Id} não aplicada: {Resultado}.", notificacao.data.id, resultado);
         return BadRequest("Erro ao receber pagamento.");
     }
 }

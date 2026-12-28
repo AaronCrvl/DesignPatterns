@@ -30,7 +30,7 @@ public class PagamentoService : IPagamentoService
 
         if (pedido.ID_STATUS_PEDIDO == EStatusPedido.EnviadoParaGerenciamento)
         {
-            dynamic consulta = await _integracao.BuscarPagamento(pedido.NR_PEDIDO)
+            var consulta = await _integracao.BuscarPagamento(pedido.NR_PEDIDO)
                 ?? throw new InvalidOperationException($"Pagamento {pedido.NR_PEDIDO} não encontrado.");
             if (consulta.Status == "approved")
             {
@@ -55,8 +55,8 @@ public class PagamentoService : IPagamentoService
         return EResultadoPagamento.Processado;
     }
 
-    // chamada via WebHook -> atualizar o pedido
-    public EResultadoPagamento ProcessarNotificacao(long idPagamento)
+    // chamada via WebHook -> consultar o pagamento e só então atualizar o pedido
+    public async Task<EResultadoPagamento> ProcessarNotificacaoAsync(long idPagamento)
     {
         var pedido = _pedidos.Pedidos.FirstOrDefault(pedido => pedido.NR_PEDIDO == idPagamento);
         if (pedido == null)
@@ -65,6 +65,12 @@ public class PagamentoService : IPagamentoService
         var encerrado = VerificarPedidoEncerrado(pedido);
         if (encerrado.HasValue)
             return encerrado.Value;
+
+        // a notificação só avisa que algo mudou: quem diz o status é a plataforma
+        var consulta = await _integracao.BuscarPagamento(idPagamento)
+            ?? throw new InvalidOperationException($"Pagamento {idPagamento} não encontrado.");
+        if (consulta.Status != "approved")
+            return EResultadoPagamento.PagamentoNaoAprovado;
 
         pedido.ID_STATUS_PEDIDO = EStatusPedido.Pago;
         pedido.SalvarPedido();

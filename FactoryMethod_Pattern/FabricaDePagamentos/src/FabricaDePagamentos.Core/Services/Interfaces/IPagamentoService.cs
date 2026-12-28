@@ -5,7 +5,7 @@ namespace FabricaDePagamentos.Core.Services.Interfaces;
 public interface IPagamentoService
 {
     Task<EResultadoPagamento> ProcessarPagamentoAsync(iProduct pagamento);
-    EResultadoPagamento ProcessarNotificacao(long idPagamento);
+    Task<EResultadoPagamento> ProcessarNotificacaoAsync(long idPagamento);
 }
 
 public enum EResultadoPagamento
@@ -13,5 +13,6 @@ public enum EResultadoPagamento
     Processado,
     PedidoJaPago,
     PedidoCancelado,
-    PedidoNaoEncontrado
+    PedidoNaoEncontrado,
+    PagamentoNaoAprovado
 }

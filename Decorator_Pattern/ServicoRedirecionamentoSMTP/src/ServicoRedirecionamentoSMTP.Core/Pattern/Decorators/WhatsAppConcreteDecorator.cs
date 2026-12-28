@@ -17,7 +17,9 @@ namespace ServicoRedirecionamentoSMTP.Core.Pattern.Decorators
         }
 
         public override async Task<string> CriarMensagemAsync(string Mensagem, string Assunto, string Destinatario, Fatura faturaParaEnviar)
-        {
+        {            
+            var anterior = await base.CriarMensagemAsync(Mensagem, Assunto, Destinatario, faturaParaEnviar);
+
             var telefones = faturaParaEnviar.Cliente.TelefonesCliente
                 .Select(telefone => $"{telefone.DDD}{telefone.Numero}")
                 .ToArray();
@@ -31,7 +33,7 @@ namespace ServicoRedirecionamentoSMTP.Core.Pattern.Decorators
             };
             
             var enviado = await ConectarEEnviarAsync(mensagem);
-            return enviado ? "Mensagem de WhatsApp enviada." : "Falha no envio da mensagem de WhatsApp.";
+            return anterior + (enviado ? " | Mensagem de WhatsApp enviada." : " | Falha no envio da mensagem de WhatsApp.");
         }
 
         public override async Task<bool> ConectarEEnviarAsync(MimeMessage mensagemDTO)

@@ -17,7 +17,9 @@ namespace ServicoRedirecionamentoSMTP.Core.Pattern.Decorators
         }
 
         public override async Task<string> CriarMensagemAsync(string Mensagem, string Assunto, string Destinatario, Fatura faturaParaEnviar)
-        {
+        {            
+            var anterior = await base.CriarMensagemAsync(Mensagem, Assunto, Destinatario, faturaParaEnviar);
+
             var mensagem = new MimeMessage
             {
                 Subject = Assunto,
@@ -29,7 +31,7 @@ namespace ServicoRedirecionamentoSMTP.Core.Pattern.Decorators
 
             var enviado = await this.ConectarEEnviarAsync(mensagem);
             if (enviado)
-                return $"Mensagem de Slack enviada.";
+                return $"{anterior} | Mensagem de Slack enviada.";
 
             throw new Exception("Erro ao criar DTO da mensagem.");
         }

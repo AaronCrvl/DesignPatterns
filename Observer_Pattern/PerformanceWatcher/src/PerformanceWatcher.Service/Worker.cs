@@ -20,6 +20,11 @@ public class Worker : BackgroundService
                 new TemperatureMonitor(new WindowsTemperatureMetrics())
             };
         this.monitors = monitors;
+
+        // a inscrição acontece uma vez, antes do laço
+        var fileObserver = new FileObserver("performance-watcher.log");
+        foreach (var monitor in monitors)
+            monitor.Attach(fileObserver);
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -30,9 +35,6 @@ public class Worker : BackgroundService
         {         
             monitors.ForEach(monitor =>
             {
-                var fileObserver = new FileObserver("performance-watcher.log");
-                monitor.Attach(fileObserver);
-
                 if (monitor is CpuMonitor cpuMonitor)
                     cpuMonitor.CheckCpuUsage();
 
@@ -44,6 +46,6 @@ public class Worker : BackgroundService
             });
 
         }
-        while (timer.WaitForNextTickAsync(stoppingToken).Result);
+        while (await timer.WaitForNextTickAsync(stoppingToken));
     }
 }
