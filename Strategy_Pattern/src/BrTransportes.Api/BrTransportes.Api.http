@@ -1,0 +1,11 @@
+@BrTransportes.Api_HostAddress = http://localhost:5066
+
+POST {{BrTransportes.Api_HostAddress}}/v1/calcular/frete
+Content-Type: application/json
+
+{
+  "peso": 4,
+  "distancia": 300
+}
+
+###

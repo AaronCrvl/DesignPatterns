@@ -1,6 +1,7 @@
-using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
+using FabricaDePagamentos.Core.Data;
 using FabricaDePagamentos.Core.Factory.Interfaces;
+using FabricaDePagamentos.Core.Services.Interfaces;
 
 namespace FabricaDePagamentos.Api.Controllers;
 
@@ -8,49 +9,39 @@ namespace FabricaDePagamentos.Api.Controllers;
 [Route("api/v1")]
 public class ApiPagamentos : ControllerBase
 {
-    private iFactory _factory;
-    private ILogger<ApiPagamentos> _logger;
+    private readonly iFactory _factory;
+    private readonly IPagamentoService _pagamentos;
+    private readonly ILogger<ApiPagamentos> _logger;
 
-    public ApiPagamentos(iFactory factory, ILogger<ApiPagamentos> logger)
+    public ApiPagamentos(iFactory factory, IPagamentoService pagamentos, ILogger<ApiPagamentos> logger)
     {
         _factory = factory;
+        _pagamentos = pagamentos;
         _logger = logger;
     }
 
     [HttpPost("receberPagamento")]
-    public IActionResult ReceberPagamento([FromBody] object objetoPagamento)
+    public async Task<IActionResult> ReceberPagamento([FromBody] DadosPagamento dados)
     {
         try
         {
-            var res = _factory.ConcretizarPagamento(objetoPagamento);
-            switch (res)
+            // 1. a fábrica cria o objeto  2. o serviço usa o objeto criado
+            var pagamento = _factory.CriarPagamento(dados);
+            var resultado = await _pagamentos.ProcessarPagamentoAsync(pagamento);
+
+            return resultado switch
             {
-                case 200:
-                    return new ObjectResult(new
-                    {
-                        status = 200,
-                        message = "Pagamento efetivado na plataforma."
-                    });
-
-                case 500:
-                    return new ObjectResult(new
-                    {
-                        status = 500,
-                        message = "Falha ao efetivar pagamento na plataforma."
-                    });
-
-                default:
-                    return new ObjectResult(new
-                    {
-                        status = 0,
-                        message = "Pagamento não efetivado, contate a plataforma."
-                    }); ;
-            }
+                EResultadoPagamento.Processado => Ok(new { message = "Pagamento enviado para a plataforma.", tipo = pagamento.payment_type_id }),
+                EResultadoPagamento.PedidoJaPago => Ok(new { message = "O pedido já está pago." }),
+                EResultadoPagamento.PedidoCancelado => Conflict(new { message = "O pedido está cancelado." }),
+                _ => NotFound(new { message = $"Pedido {pagamento.orderId} não encontrado." })
+            };
         }
-        catch (Exception e)
+        catch (ArgumentException e)
         {
-            throw new InvalidDataException(e.Message);
-            // log...
+            // dados inválidos ou tipo de pagamento desconhecido
+            _logger.LogWarning(e, "Pagamento recusado na criação.");
+            return BadRequest(new { message = e.Message });
         }
     }
 }

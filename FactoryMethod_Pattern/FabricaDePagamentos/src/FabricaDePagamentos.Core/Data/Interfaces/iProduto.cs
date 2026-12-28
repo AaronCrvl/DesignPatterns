@@ -12,7 +12,7 @@ public interface iProduct
 public interface iPayer
 {
     string email { get; set; }
-    iIdentification identification { get; set; }
+    iIdentification? identification { get; set; }
 }
 
 public interface iIdentification

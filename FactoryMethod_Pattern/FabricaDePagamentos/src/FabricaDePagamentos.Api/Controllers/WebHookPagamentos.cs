@@ -1,37 +1,34 @@
 using Microsoft.AspNetCore.Mvc;
-using FabricaDePagamentos.Core.Factory.Interfaces;
+using FabricaDePagamentos.Core.Data;
+using FabricaDePagamentos.Core.Services.Interfaces;
 
 namespace FabricaDePagamentos.Api.Controllers;
 
+// A notificação não cria pagamento, só atualiza o pedido. Por isso não passa pela fábrica.
 [ApiController]
 [Route("api/webhooks")]
 public class WebHookPagamentos : ControllerBase
 {
-    private iFactory _factory;
-    private ILogger<WebHookPagamentos> _logger;
+    private readonly IPagamentoService _pagamentos;
+    private readonly ILogger<WebHookPagamentos> _logger;
 
-    public WebHookPagamentos(iFactory factory, ILogger<WebHookPagamentos> logger)
+    public WebHookPagamentos(IPagamentoService pagamentos, ILogger<WebHookPagamentos> logger)
     {
-        _factory = factory;
+        _pagamentos = pagamentos;
         _logger = logger;
     }
 
     [HttpPost("receberPagamento")]
-    public IActionResult ReceberPagamento([FromBody] object objetoPagamento)
+    public IActionResult ReceberPagamento([FromBody] DadosNotificacao notificacao)
     {
-        try
-        {
-            var res = _factory.ConcretizarPagamento(objetoPagamento);
-            if (res == 200)
-                return Ok("Pagamento Recebido.");
+        var resultado = _pagamentos.ProcessarNotificacao(notificacao.id);
 
-            // lógica de retry e novos enfileiramentos + consulta na plataforma externa...
-            return BadRequest("Errp ap receber pagamento.");
-        }
-        catch (Exception e)
-        {
-            _logger.LogError(e, "Erro ao receber pagamento.");
-            return BadRequest();
-        }
+        // notificação repetida de um pedido já pago também é sucesso
+        if (resultado is EResultadoPagamento.Processado or EResultadoPagamento.PedidoJaPago)
+            return Ok("Pagamento Recebido.");
+
+        // lógica de retry e novos enfileiramentos + consulta na plataforma externa...
+        _logger.LogWarning("Notificação {Id} não aplicada: {Resultado}.", notificacao.id, resultado);
+        return BadRequest("Erro ao receber pagamento.");
     }
 }

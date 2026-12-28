@@ -24,26 +24,29 @@ O cenário trabalha com pagamentos via Pix e cartão de crédito, representados 
 
 ## Como funciona
 
-A interface [iProduct](src/FabricaDePagamentos.Core/Data/Interfaces/iProduto.cs) define o contrato comum dos pagamentos. A [PagamentoFactory](src/FabricaDePagamentos.Core/Factory/PagamentoFactory.cs) recebe os dados, identifica qual implementação foi enviada e cria o produto correspondente:
+A interface [iProduct](src/FabricaDePagamentos.Core/Data/Interfaces/iProduto.cs) define o contrato comum dos pagamentos. A [PagamentoFactory](src/FabricaDePagamentos.Core/Factory/PagamentoFactory.cs) recebe os dados, escolhe a implementação pelo `payment_type_id` e devolve o produto criado:
 
 ```csharp
-if (produto is PagamentoPix pix)
-	produtoConcreto = new PagamentoPix(pix);
-
-if (produto is PagamentoCartao cartao)
-	produtoConcreto = new PagamentoCartao(cartao);
+public iProduct CriarPagamento(DadosPagamento dados) => dados.payment_type_id switch
+{
+    "pix" => new PagamentoPix(dados),
+    "credit_card" => new PagamentoCartao(dados),
+    _ => throw new ArgumentException($"Tipo de pagamento não suportado: '{dados.payment_type_id}'.")
+};
 ```
 
-O fluxo de entrada de pagamentos está no [ApiPagamentos](src/FabricaDePagamentos.Api/Controllers/ApiPagamentos.cs). Para notificações da plataforma, o [WebHookPagamentos](src/FabricaDePagamentos.Api/Controllers/WebHookPagamentos.cs) encaminha os dados à mesma fábrica, que atualiza o status do pedido no cenário simulado.
+A fábrica só cria. Quem usa o pagamento criado é o [PagamentoService](src/FabricaDePagamentos.Core/Services/PagamentoService.cs), que valida, atualiza o pedido e consulta a integração.
+
+O fluxo de entrada de pagamentos está no [ApiPagamentos](src/FabricaDePagamentos.Api/Controllers/ApiPagamentos.cs), que chama a fábrica e depois o serviço. O [WebHookPagamentos](src/FabricaDePagamentos.Api/Controllers/WebHookPagamentos.cs) não cria pagamento, então chama direto o serviço para atualizar o status do pedido no cenário simulado.
 
 Os papéis do padrão neste exemplo são:
-- **Factory/ Creator:** [iFactory](src/FabricaDePagamentos.Core/Factory/Interfaces/iFactory.cs), que define a operação de concretização.
+- **Factory/ Creator:** [iFactory](src/FabricaDePagamentos.Core/Factory/Interfaces/iFactory.cs), que define a operação de criação.
 - **Concrete Factory/ Concrete Creator:** [PagamentoFactory](src/FabricaDePagamentos.Core/Factory/PagamentoFactory.cs), que escolhe e cria o tipo de pagamento.
 - **Product:** [iProduct](src/FabricaDePagamentos.Core/Data/Interfaces/iProduto.cs), contrato comum dos produtos.
 - **Concrete Products:** [PagamentoPix](src/FabricaDePagamentos.Core/Data/PagamentoPix.cs) e [PagamentoCartao](src/FabricaDePagamentos.Core/Data/PagamentoCartao.cs).
 
 ## Estado atual
 
-Eu uso o Mercado Pago como referência para o cenário. A [IntegracaoService](src/FabricaDePagamentos.Infrastructure/Services/IntegracaoService.cs) contém um exemplo de consulta de pagamento, e a fábrica ilustra o acompanhamento de status e o tratamento de notificações.
+Eu uso o Mercado Pago como referência para o cenário. A [IntegracaoService](src/FabricaDePagamentos.Infrastructure/Services/IntegracaoService.cs) contém um exemplo de consulta de pagamento, e o `PagamentoService` ilustra o acompanhamento de status e o tratamento de notificações.
 
 Este projeto é um estudo de padrão, não uma integração pronta para uso. O acesso ao banco está simulado no `BDExemplo`, dentro da Infrastructure, e ainda faltam etapas para conectar e executar o fluxo completo, incluindo a configuração da aplicação e a integração real com a plataforma.

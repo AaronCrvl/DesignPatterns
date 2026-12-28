@@ -4,7 +4,7 @@ namespace FabricaDePagamentos.Core.Data;
 
 public class PagamentoPix : iProduct
 {
-    public string orderId { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
+    public string orderId { get; set; }
     public string payment_type_id
     {
         get => "pix";
@@ -13,29 +13,14 @@ public class PagamentoPix : iProduct
             if (value != "pix") throw new Exception("");
         }
     }
-    public string payment_method_id { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
-    public iPayer payer { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
-    public PagamentoPix(PagamentoPix _product)
-    {
-        try
-        {            
-            orderId = _product.orderId;
-            payment_method_id = _product.payment_method_id;
-            payment_type_id = _product.payment_type_id;
+    public string payment_method_id { get; set; }
+    public iPayer payer { get; set; }
 
-            if (!string.IsNullOrEmpty(payer.email))
-                payer = new Pagador();
-             else
-            {
-                throw new Exception("Erro na construção do objeto de pagamento(PagamentoPix).");
-                // log...
-            }
-        }
-        catch (Exception ex)
-        {
-            throw new InvalidOperationException(string.Join("Erro ao concretizar o pagamento via Pix.", ex.Message));
-            // log...
-        }
+    public PagamentoPix(DadosPagamento dados)
+    {
+        orderId = dados.orderId;
+        payment_method_id = dados.payment_method_id;
+        payer = new Pagador(dados.payer);
     }
 
     void EfetuarValidacoes()

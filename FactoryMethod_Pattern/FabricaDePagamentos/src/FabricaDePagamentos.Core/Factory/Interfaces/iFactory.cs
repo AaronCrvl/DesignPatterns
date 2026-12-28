@@ -1,6 +1,9 @@
+using FabricaDePagamentos.Core.Data;
+using FabricaDePagamentos.Core.Data.Interfaces;
+
 namespace FabricaDePagamentos.Core.Factory.Interfaces;
 
 public interface iFactory
 {
-    int ConcretizarPagamento(object produto);
+    iProduct CriarPagamento(DadosPagamento dados);
 }

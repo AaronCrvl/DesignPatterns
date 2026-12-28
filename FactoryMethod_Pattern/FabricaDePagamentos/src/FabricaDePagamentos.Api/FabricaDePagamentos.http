@@ -4,7 +4,24 @@ POST {{FabricaDePagamentos_HostAddress}}/api/v1/receberPagamento
 Content-Type: application/json
 
 {
-  "orderId": "PED-1"
+  "orderId": "PED-1",
+  "payment_type_id": "pix",
+  "payment_method_id": "pix",
+  "payer": { "email": "cliente@exemplo.com" }
+}
+
+###
+
+POST {{FabricaDePagamentos_HostAddress}}/api/v1/receberPagamento
+Content-Type: application/json
+
+{
+  "orderId": "PED-1",
+  "payment_type_id": "credit_card",
+  "payment_method_id": "visa",
+  "payer": { "email": "cliente@exemplo.com" },
+  "token": "token-de-teste",
+  "installments": 3
 }
 
 ###

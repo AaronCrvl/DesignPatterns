@@ -4,21 +4,21 @@ namespace FabricaDePagamentos.Core.Data;
 
 public class Pagador : iPayer
 {
-    public string email { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
-    public iIdentification identification { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
+    public string email { get; set; }
+    public iIdentification? identification { get; set; }
 
-    public Pagador()
+    public Pagador(DadosPagador dados)
     {
-        
+        if (string.IsNullOrWhiteSpace(dados.email))
+            throw new ArgumentException("O e-mail do pagador é obrigatório.");
+
+        email = dados.email;
+        identification = dados.identification;
     }
 }
 
 public class Identificacao : iIdentification
 {
-    public string type { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
-    public string number { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
-    public Identificacao()
-    {
-        
-    }
+    public string type { get; set; } = "";
+    public string number { get; set; } = "";
 }
